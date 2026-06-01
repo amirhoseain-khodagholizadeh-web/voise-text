@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fa">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تبدیل صدا به متن فارسی</title>
+  <style>
+    body { font-family: sans-serif; padding: 20px; }
+    textarea { width: 100%; height: 150px; font-size: 16px; }
+    button { font-size: 16px; padding: 10px 20px; margin: 5px; }
+  </style>
+</head>
+
+<body>
+  <h2>تبدیل صدا به متن فارسی</h2>
+  <textarea id="result" placeholder="اینجا متن ظاهر می‌شود..."></textarea><br>
+  <button id="start">شروع ضبط</button>
+  <button id="stop">توقف ضبط</button>
+
+  <script>
+    // بررسی پشتیبانی مرورگر
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+      alert("متأسفانه مرورگر شما Speech Recognition را پشتیبانی نمی‌کند. لطفاً Chrome یا Edge استفاده کنید.");
+    } else {
+      const recognition = new SpeechRecognition();
+
+      recognition.lang = "fa-IR"; // زبان فارسی
+      recognition.continuous = true; // ضبط مداوم
+      recognition.interimResults = true; // نمایش نتایج موقت
+
+      const resultElement = document.getElementById("result");
+      const startButton = document.getElementById("start");
+      const stopButton = document.getElementById("stop");
+
+      startButton.addEventListener("click", () => {
+        recognition.start();
+        startButton.disabled = true;
+        stopButton.disabled = false;
+      });
+
+      stopButton.addEventListener("click", () => {
+        recognition.stop();
+        startButton.disabled = false;
+        stopButton.disabled = true;
+      });
+
+      recognition.onresult = (event) => {
+        let transcript = "";
+        for (let i = 0; i < event.results.length; i++) {
+          transcript += event.results[i][0].transcript;
+        }
+        resultElement.value = transcript;
+      };
+
+      recognition.onerror = (event) => {
+        console.error("Speech Recognition Error:", event.error);
+      };
+
+      recognition.onend = () => {
+        startButton.disabled = false;
+        stopButton.disabled = true;
+      };
+
+      // حالت اولیه دکمه‌ها
+      startButton.disabled = false;
+      stopButton.disabled = true;
+    }
+  </script>
+</body>
+
+</html>
